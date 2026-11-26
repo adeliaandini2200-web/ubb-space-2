@@ -1,3 +1,5 @@
+-- Dump final UBB-Space. Impor satu kali untuk membuat ulang database dan data awal.
+-- Akun demo Admin Kampus: admin@ubb.ac.id / UbbSpace!2026
 CREATE DATABASE IF NOT EXISTS `UBB-Space`
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `UBB-Space`;

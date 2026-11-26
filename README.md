@@ -5,7 +5,8 @@ Portal peminjaman ruangan kegiatan UBB dengan frontend React + Tailwind CSS dan 
 ## Menjalankan aplikasi
 
 1. Jalankan layanan **MySQL** dari Laragon.
-2. Buka terminal pertama:
+2. Impor dump final satu kali sebelum menjalankan backend. Buka phpMyAdmin, pilih **Import** dari halaman server (jangan pilih database lain), pilih `database/UBB-Space.sql`, lalu jalankan impor. File tersebut membuat database `UBB-Space`, mengisi data zona/gedung/ruangan, dan menyertakan akun demo admin. Impor akan menghapus lalu membuat ulang enam tabel aplikasi; semua data lama pada tabel itu akan hilang. Jangan impor ulang untuk penggunaan normal.
+3. Buka terminal pertama:
 
    ```powershell
    Set-Location backend
@@ -14,9 +15,9 @@ Portal peminjaman ruangan kegiatan UBB dengan frontend React + Tailwind CSS dan 
    npm.cmd run dev
    ```
 
-   Secara default backend menggunakan Laragon MySQL lokal (`root`, tanpa password) dan database `UBB-Space` (MySQL Windows dapat menampilkannya sebagai `ubb-space`), dengan enam tabel aplikasi, data zona/gedung/ruangan, serta akun admin awal. Untuk mengganti database lama dengan struktur baru, impor `database/UBB-Space.sql` terlebih dahulu. Ubah `JWT_SECRET` di `backend/.env` sebelum penggunaan selain lokal. API berjalan di `http://127.0.0.1:4000`.
+   Secara default backend menggunakan Laragon MySQL lokal (`root`, tanpa password) dan database `UBB-Space` (MySQL Windows dapat menampilkannya sebagai `ubb-space`). Backend dapat membuat struktur dan data awal jika database belum diimpor. Ubah `JWT_SECRET` di `backend/.env` sebelum penggunaan selain lokal. API berjalan di `http://127.0.0.1:4000`.
 
-3. Buka terminal kedua:
+4. Buka terminal kedua:
 
    ```powershell
    Set-Location frontend
@@ -26,15 +27,15 @@ Portal peminjaman ruangan kegiatan UBB dengan frontend React + Tailwind CSS dan 
 
    Buka `http://localhost:5174`. Vite dikunci pada port ini (`strictPort: true`) dan mem-proxy `/api` serta `/uploads` ke backend `http://127.0.0.1:4000`. Backend mengizinkan origin `http://localhost:5174`.
 
-`database/UBB-Space.sql` adalah ekspor skema terkini. File ini menjatuhkan tabel aplikasi lama sebelum membuat ulang enam tabel, sehingga data lama pada tabel tersebut akan terhapus. `backend/database/migration.sql` hanya menunjuk ke ekspor utama tersebut.
+`database/UBB-Space.sql` adalah satu-satunya dump database final dan sumber impor manual. Tidak ada dump atau file migrasi kedua yang perlu dijalankan.
 
-Akun admin lokal dibuat hanya jika email default belum terdaftar:
+Akun demo Admin Kampus:
 
 - Email: `admin@ubb.ac.id`
 - NIM: `ADMIN001`
 - Kata sandi awal: `UbbSpace!2026`
 
-Ganti kata sandi dan `JWT_SECRET` sebelum deployment. Kata sandi disimpan dalam bentuk hash di MySQL.
+Kata sandi pada dump disimpan sebagai hash bcrypt. Ganti kata sandi dan `JWT_SECRET` sebelum deployment; jangan gunakan akun demo di lingkungan produksi.
 
 ## Fitur yang tersedia
 
