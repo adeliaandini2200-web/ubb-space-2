@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Template Surat Peminjaman Ruangan - UBB</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 20mm 25mm;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: #111827;
+      background: #e9edf3;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+      line-height: 1.45;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 12px;
+      color: #334155;
+      background: #fff;
+      box-shadow: 0 1px 5px #0f172a1a;
+      font: 14px Arial, sans-serif;
+    }
+
+    .toolbar button {
+      border: 0;
+      border-radius: 6px;
+      padding: 9px 14px;
+      color: #fff;
+      background: #102b54;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sheet {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 20px auto;
+      padding: 20mm 25mm;
+      background: #fff;
+      box-shadow: 0 2px 14px #0f172a24;
+    }
+
+    .letterhead {
+      padding-bottom: 9px;
+      border-bottom: 2px solid #111827;
+      text-align: center;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .letterhead p,
+    .recipient p,
+    .body p,
+    .signature p {
+      margin: 0;
+    }
+
+    .letterhead .org-name {
+      font-size: 14pt;
+    }
+
+    .letter-meta {
+      margin-top: 20px;
+    }
+
+    .meta-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+    }
+
+    .recipient {
+      margin-top: 22px;
+    }
+
+    .body {
+      margin-top: 22px;
+      text-align: justify;
+    }
+
+    .body .greeting,
+    .body .closing {
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    .body .details {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      margin: 10px 0;
+    }
+
+    .signature {
+      width: 260px;
+      margin: 20px 0 0 auto;
+      text-align: center;
+    }
+
+    .signature-space {
+      height: 72px;
+    }
+
+    [contenteditable="true"]:focus {
+      outline: 2px solid #93c5fd;
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 760px) {
+      .sheet {
+        width: 100%;
+        min-height: 100vh;
+        margin: 0;
+        padding: 24px;
+        box-shadow: none;
+      }
+
+      .letterhead,
+      .letter-meta,
+      .recipient,
+      .body,
+      .signature {
+        font-size: 11pt;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .sheet {
+        width: auto;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+
+      [contenteditable="true"]:focus {
+        outline: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <span>Klik teks bertanda kurung untuk mengedit surat.</span>
+    <button type="button" onclick="window.print()">Cetak / Simpan PDF</button>
+  </div>
+  <main class="sheet" contenteditable="true" spellcheck="true" aria-label="Template surat peminjaman ruangan UBB yang dapat diedit">
+    <header class="letterhead">
+      <p>KEMENTERIAN PENDIDIKAN, KEBUDAYAAN, RISET, DAN TEKNOLOGI</p>
+      <p class="org-name">UNIVERSITAS BANGKA BELITUNG</p>
+      <p>FAKULTAS EKONOMI DAN BISNIS</p>
+      <p>[NAMA ORMAWA / INSTANSI PEMINJAM, misal: HIMPUNAN MAHASISWA BISNIS DIGITAL]</p>
+      <p>Sekretariat : Gedung Timah II, Lantai I Kampus Terpadu UBB Desa Balunijuk, Bangka</p>
+      <p>Contact Person: [Nama &amp; No. HP CP] | E-mail: [Email Ormawa/Peminjam]</p>
+    </header>
+
+    <section class="letter-meta">
+      <div class="meta-row">
+        <p>Nomor : [Nomor Surat, misal: .../UN50.1/ORMAWA/FEB-UBB/XI/2026]</p>
+        <p>Bangka, [Tanggal Surat]</p>
+      </div>
+      <p>Lampiran : -</p>
+      <p>Hal : Peminjaman Ruangan</p>
+    </section>
+
+    <section class="recipient">
+      <p>Yth.</p>
+      <p>Kepala AUK Fakultas Ekonomi dan Bisnis</p>
+      <p>Universitas Bangka Belitung</p>
+      <p>di-</p>
+      <p>tempat</p>
+    </section>
+
+    <section class="body">
+      <p class="greeting">Dengan hormat,</p>
+      <p>Sehubungan akan dilaksanakannya kegiatan [Nama Kegiatan], maka kami selaku pengurus [Nama Ormawa / Unit Peminjam] Fakultas Ekonomi dan Bisnis Universitas Bangka Belitung bermaksud mengajukan peminjaman ruangan untuk kegiatan tersebut. Yang akan dilaksanakan pada:</p>
+      <div class="details">
+        <span>Hari/tanggal</span><span>: [Hari, Tanggal Kegiatan]</span>
+        <span>Waktu</span><span>: [Waktu Mulai] WIB s.d. selesai</span>
+        <span>Tempat</span><span>: [Nama Ruangan, misal: FEB 1]</span>
+      </div>
+      <p class="closing">Demikian surat ini kami ajukan, atas perhatian dan kerja samanya kami ucapkan terima kasih.</p>
+    </section>
+
+    <section class="signature">
+      <p>Bangka, [Tanggal Surat]</p>
+      <p>[Jabatan Peminjam, misal: Ketua Pelaksana / Ketua Ormawa]</p>
+      <div class="signature-space"></div>
+      <p>[Nama Lengkap Penandatangan]</p>
+      <p>NIM/NIP. [Nomor Induk]</p>
+    </section>
+  </main>
+</body>
+</html>

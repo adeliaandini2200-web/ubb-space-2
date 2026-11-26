@@ -1,0 +1,3 @@
+-- Skema UBB-Space sekarang dikelola di database/UBB-Space.sql.
+-- Jalankan file tersebut untuk mengganti struktur lama dengan enam tabel terbaru.
+-- Perhatian: file SQL menghapus tabel aplikasi lama beserta datanya.
