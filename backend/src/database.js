@@ -23,6 +23,8 @@ const tableDefinitions = [
     nama_gedung VARCHAR(100) NOT NULL,
     kode_gedung VARCHAR(20) NOT NULL,
     deskripsi TEXT NULL,
+    latitude DECIMAL(10,7) NULL,
+    longitude DECIMAL(10,7) NULL,
     PRIMARY KEY (id),
     UNIQUE KEY uq_buildings_kode (kode_gedung),
     KEY idx_buildings_zone (zone_id),
@@ -103,11 +105,11 @@ const zones = [
 ];
 
 const buildings = [
-  [1, 1, 'Gedung De Universitaria', 'DEU', 'Gedung Rektorat dan Balai Utama UBB Balunijuk'],
-  [2, 2, 'Gedung Bangka Barat (BB)', 'BB', 'Gedung perkuliahan blok Bangka Barat'],
-  [3, 2, 'Gedung Bangka Central (BC)', 'BC', 'Gedung perkuliahan dan laboratorium terpadu'],
-  [4, 2, 'Gedung Timah', 'TMH', 'Gedung serbaguna & perkuliahan Timah'],
-  [5, 2, 'Gedung Babel', 'BBL', 'Gedung aula dan sarana perkuliahan Babel'],
+  [1, 1, 'Gedung De Universitaria', 'DEU', 'Gedung Rektorat dan Balai Utama UBB Balunijuk', -2.0817000, 106.1334000],
+  [2, 2, 'Gedung Bangka Barat (BB)', 'BB', 'Gedung perkuliahan blok Bangka Barat', -2.0830000, 106.1307000],
+  [3, 2, 'Gedung Bangka Central (BC)', 'BC', 'Gedung perkuliahan dan laboratorium terpadu', -2.0835000, 106.1318000],
+  [4, 2, 'Gedung Timah', 'TMH', 'Gedung serbaguna & perkuliahan Timah', -2.0840000, 106.1328000],
+  [5, 2, 'Gedung Babel', 'BBL', 'Gedung aula dan sarana perkuliahan Babel', -2.0826000, 106.1335000],
 ];
 
 const rooms = [
@@ -131,9 +133,16 @@ async function seedInitialData(pool) {
   const [buildingRows] = await pool.query('SELECT COUNT(*) AS count FROM buildings');
   if (Number(buildingRows[0].count) === 0) {
     await pool.query(
-      'INSERT INTO buildings (id, zone_id, nama_gedung, kode_gedung, deskripsi) VALUES ?',
+      'INSERT INTO buildings (id, zone_id, nama_gedung, kode_gedung, deskripsi, latitude, longitude) VALUES ?',
       [buildings],
     );
+  } else {
+    for (const building of buildings) {
+      await pool.query(
+        'UPDATE buildings SET latitude = COALESCE(latitude, ?), longitude = COALESCE(longitude, ?) WHERE id = ?',
+        [building[5], building[6], building[0]],
+      );
+    }
   }
 
   const [roomRows] = await pool.query('SELECT COUNT(*) AS count FROM rooms');
@@ -190,6 +199,14 @@ export async function initializeDatabase() {
   try {
     for (const definition of tableDefinitions) {
       await pool.query(definition);
+    }
+    const [latitudeColumn] = await pool.query(
+      "SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'buildings' AND COLUMN_NAME = 'latitude'",
+      [databaseName],
+    );
+    if (!latitudeColumn.length) {
+      await pool.query('ALTER TABLE buildings ADD COLUMN latitude DECIMAL(10,7) NULL AFTER deskripsi');
+      await pool.query('ALTER TABLE buildings ADD COLUMN longitude DECIMAL(10,7) NULL AFTER latitude');
     }
     await seedInitialData(pool);
   } catch (error) {

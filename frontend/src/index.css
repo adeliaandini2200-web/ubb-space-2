@@ -21,6 +21,19 @@ button { cursor: pointer; }
   background-size: 24px 24px;
 }
 
+.ubb-map-pin {
+  border: 0;
+  background: transparent;
+}
+
+.leaflet-container {
+  font-family: inherit;
+}
+
+.leaflet-popup-content {
+  margin: 14px;
+}
+
 @media print {
   body * { visibility: hidden; }
   .print-letter, .print-letter * { visibility: visible; }

@@ -50,6 +50,7 @@ Kata sandi pada dump disimpan sebagai hash bcrypt. Ganti kata sandi dan `JWT_SEC
 - Surat persetujuan bernomor otomatis yang dapat dicetak atau disimpan menjadi PDF setelah disetujui.
 - Menu Template Surat untuk mengunduh surat HTML editable siap cetak sesuai format permohonan Fakultas Ekonomi dan Bisnis UBB.
 - Daftar ruangan, kapasitas, fasilitas, gedung, dan zona kampus dari database.
+- Peta kampus interaktif berbasis Leaflet dengan batas zona, pin gedung, daftar ruangan, dan tombol peminjaman langsung.
 
 ## Struktur database
 

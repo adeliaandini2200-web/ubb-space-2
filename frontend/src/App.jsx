@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { divIcon } from 'leaflet';
+import { MapContainer, Marker, Polygon, Popup, TileLayer } from 'react-leaflet';
 import {
   ArrowDown, ArrowLeft, ArrowRight, Bell, Building2, CalendarDays, Check,
   CheckCircle2, ChevronLeft, ChevronRight, ClipboardList, Clock3,
@@ -89,6 +91,7 @@ function App() {
   const [token, setToken] = useState(() => localStorage.getItem('ubb-space-token') || '');
   const [activeUser, setActiveUser] = useState(null);
   const [rooms, setRooms] = useState([]);
+  const [campusMap, setCampusMap] = useState({ zones: [], buildings: [], rooms: [] });
   const [reservations, setReservations] = useState([]);
   const [pendingReservations, setPendingReservations] = useState([]);
   const [approvedReservations, setApprovedReservations] = useState([]);
@@ -108,8 +111,13 @@ function App() {
 
   useEffect(() => {
     let cancelled = false;
-    request('/rooms')
-      .then((roomRows) => { if (!cancelled) setRooms(roomRows); })
+    Promise.all([request('/rooms'), request('/campus-map')])
+      .then(([roomRows, mapRows]) => {
+        if (!cancelled) {
+          setRooms(roomRows);
+          setCampusMap(mapRows);
+        }
+      })
       .catch((err) => { if (!cancelled) setAuthError(err.message); });
     return () => { cancelled = true; };
   }, []);
@@ -287,6 +295,11 @@ function App() {
 
   const changeMonth = (amount) => setMonth((current) => new Date(current.getFullYear(), current.getMonth() + amount, 1));
   const navigate = (nextPage) => { setPage(nextPage); setMobileMenu(false); };
+  const requestRoom = (roomId) => {
+    if (!roomId || isAdmin) return;
+    setForm((current) => ({ ...current, room_id: String(roomId) }));
+    navigate('request');
+  };
   const visibleTabs = isAdmin ? tabs.filter((tab) => tab.id !== 'request') : tabs;
 
   if (authChecking) return <LoadingState />;
@@ -360,7 +373,8 @@ function App() {
             {page === 'dashboard' && <Dashboard
               activeUser={activeUser} isAdmin={isAdmin} counts={counts} upcoming={upcoming}
               pendingReservations={pendingReservations} reservations={reservations} rooms={rooms}
-              onNavigate={navigate} onLetter={setSelectedLetter} onDecision={decideReservation}
+              campusMap={campusMap} onNavigate={navigate} onRequestRoom={requestRoom}
+              onLetter={setSelectedLetter} onDecision={decideReservation}
             />}
             {page === 'request' && <RequestPage
               activeUser={activeUser} rooms={rooms} form={form} setForm={setForm}
@@ -485,7 +499,101 @@ function RoomCatalog({ rooms, onRequest }) {
   </section>;
 }
 
-function Dashboard({ activeUser, isAdmin, counts, upcoming, pendingReservations, reservations, rooms, onNavigate, onLetter, onDecision }) {
+function CampusMap({ campusMap, isAdmin, onRequestRoom }) {
+  const parsePolygon = (wkt) => {
+    if (typeof wkt !== 'string') return [];
+    const match = wkt.match(/\(\(([^)]+)\)\)/);
+    if (!match) return [];
+    return match[1].split(',').map((point) => {
+      const [lng, lat] = point.trim().split(/\s+/).map(Number);
+      return [lat, lng];
+    }).filter(([lat, lng]) => Number.isFinite(lat) && Number.isFinite(lng));
+  };
+
+  const pinIcon = divIcon({
+    className: 'ubb-map-pin',
+    html: '<div style="width:30px;height:30px;border-radius:50% 50% 50% 0;background:#0f2f5e;border:3px solid white;box-shadow:0 4px 10px rgba(15,23,42,.35);transform:rotate(-45deg);"><div style="width:8px;height:8px;border-radius:50%;background:#e9ba72;position:absolute;left:8px;top:8px;"></div></div>',
+    iconSize: [30, 30],
+    iconAnchor: [15, 30],
+    popupAnchor: [0, -28],
+  });
+
+  return <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-soft md:p-6">
+    <div className="mb-5 flex items-center justify-between">
+      <div>
+        <h2 className="text-[15px] font-bold text-slate-800">Peta Kampus Interaktif</h2>
+        <p className="mt-1 text-xs text-slate-400">Pilih gedung untuk melihat ruangan yang dapat dipinjam.</p>
+      </div>
+      <MapPin size={18} className="text-blue-700" />
+    </div>
+    <div className="h-[420px] overflow-hidden rounded-xl border border-slate-200">
+      <MapContainer
+        center={[-2.0750, 106.0850]}
+        zoom={13}
+        scrollWheelZoom
+        className="h-full w-full"
+      >
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        />
+        {campusMap.zones.map((zone, index) => {
+          const positions = parsePolygon(zone.polygon_wkt);
+          if (!positions.length) return null;
+          return <Polygon
+            key={zone.zone_id}
+            positions={positions}
+            pathOptions={{
+              color: index % 2 === 0 ? '#2563eb' : '#8b5cf6',
+              fillColor: index % 2 === 0 ? '#93c5fd' : '#c4b5fd',
+              fillOpacity: 0.22,
+              weight: 2,
+            }}
+          >
+            <Popup>
+              <strong>{zone.zone_name}</strong>
+              {zone.keterangan && <p className="mt-1 text-xs">{zone.keterangan}</p>}
+            </Popup>
+          </Polygon>;
+        })}
+        {campusMap.buildings.map((building) => {
+          const lat = Number(building.latitude);
+          const lng = Number(building.longitude);
+          if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+          const buildingRooms = campusMap.rooms.filter((room) => Number(room.building_id) === Number(building.building_id));
+          return <Marker key={building.building_id} position={[lat, lng]} icon={pinIcon}>
+            <Popup maxWidth={280}>
+              <div className="min-w-[220px]">
+                <h3 className="font-bold text-slate-800">{building.building_name}</h3>
+                <p className="mt-1 text-xs text-slate-500">{building.zone_name}</p>
+                {building.deskripsi && <p className="mt-2 text-xs leading-5 text-slate-600">{building.deskripsi}</p>}
+                <p className="mt-3 text-xs font-bold text-slate-700">Ruangan tersedia</p>
+                <div className="mt-2 space-y-2">
+                  {buildingRooms.map((room) => <div key={room.room_id} className="rounded-lg border border-slate-200 p-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-slate-700">{room.room_name}</span>
+                      <span className="text-[10px] text-slate-400">{room.capacity} orang</span>
+                    </div>
+                    {!isAdmin && <button
+                      type="button"
+                      onClick={() => onRequestRoom(room.room_id)}
+                      className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-navy-900 px-2 py-2 text-[10px] font-bold text-white hover:bg-navy-800"
+                    >
+                      <Plus size={12} /> Pinjam Ruangan
+                    </button>}
+                  </div>)}
+                  {!buildingRooms.length && <p className="text-xs text-slate-400">Belum ada ruangan tersedia.</p>}
+                </div>
+              </div>
+            </Popup>
+          </Marker>;
+        })}
+      </MapContainer>
+    </div>
+  </section>;
+}
+
+function Dashboard({ activeUser, isAdmin, counts, upcoming, pendingReservations, reservations, rooms, campusMap, onNavigate, onRequestRoom, onLetter, onDecision }) {
   return <div className="space-y-7">
     <section className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-navy-950 via-[#12356a] to-[#28528a] px-6 py-7 text-white shadow-soft md:px-9 md:py-9">
       <div className="pointer-events-none absolute -right-10 -top-20 h-72 w-72 rounded-full border-[45px] border-white/[.045]" /><div className="pointer-events-none absolute right-32 top-28 h-36 w-36 rounded-full border border-white/10" />
@@ -523,6 +631,7 @@ function Dashboard({ activeUser, isAdmin, counts, upcoming, pendingReservations,
         </div>
       </section>
     </>}
+    <CampusMap campusMap={campusMap} isAdmin={isAdmin} onRequestRoom={onRequestRoom} />
     <RoomCatalog rooms={rooms} onRequest={!isAdmin ? () => onNavigate('request') : undefined} />
   </div>;
 }

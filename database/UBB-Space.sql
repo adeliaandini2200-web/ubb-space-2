@@ -27,6 +27,8 @@ CREATE TABLE `buildings` (
   `nama_gedung` VARCHAR(100) NOT NULL,
   `kode_gedung` VARCHAR(20) NOT NULL,
   `deskripsi` TEXT NULL,
+  `latitude` DECIMAL(10,7) NULL,
+  `longitude` DECIMAL(10,7) NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_buildings_kode` (`kode_gedung`),
   KEY `idx_buildings_zone` (`zone_id`),
@@ -115,12 +117,12 @@ INSERT INTO `campus_zones` (`id`, `nama_zona`, `keterangan`, `koordinat`) VALUES
   (2, 'Zona Fakultas Teknik & Eksakta', 'Zona gedung perkuliahan Fakultas Teknik dan Eksakta',
    'POLYGON((106.13 -2.082, 106.1325 -2.082, 106.1325 -2.0845, 106.13 -2.0845, 106.13 -2.082))');
 
-INSERT INTO `buildings` (`id`, `zone_id`, `nama_gedung`, `kode_gedung`, `deskripsi`) VALUES
-  (1, 1, 'Gedung De Universitaria', 'DEU', 'Gedung Rektorat dan Balai Utama UBB Balunijuk'),
-  (2, 2, 'Gedung Bangka Barat (BB)', 'BB', 'Gedung perkuliahan blok Bangka Barat'),
-  (3, 2, 'Gedung Bangka Central (BC)', 'BC', 'Gedung perkuliahan dan laboratorium terpadu'),
-  (4, 2, 'Gedung Timah', 'TMH', 'Gedung serbaguna & perkuliahan Timah'),
-  (5, 2, 'Gedung Babel', 'BBL', 'Gedung aula dan sarana perkuliahan Babel');
+INSERT INTO `buildings` (`id`, `zone_id`, `nama_gedung`, `kode_gedung`, `deskripsi`, `latitude`, `longitude`) VALUES
+  (1, 1, 'Gedung De Universitaria', 'DEU', 'Gedung Rektorat dan Balai Utama UBB Balunijuk', -2.0817000, 106.1334000),
+  (2, 2, 'Gedung Bangka Barat (BB)', 'BB', 'Gedung perkuliahan blok Bangka Barat', -2.0830000, 106.1307000),
+  (3, 2, 'Gedung Bangka Central (BC)', 'BC', 'Gedung perkuliahan dan laboratorium terpadu', -2.0835000, 106.1318000),
+  (4, 2, 'Gedung Timah', 'TMH', 'Gedung serbaguna & perkuliahan Timah', -2.0840000, 106.1328000),
+  (5, 2, 'Gedung Babel', 'BBL', 'Gedung aula dan sarana perkuliahan Babel', -2.0826000, 106.1335000);
 
 INSERT INTO `rooms` (`id`, `building_id`, `nama_ruangan`, `kapasitas`, `fasilitas`, `status_tersedia`) VALUES
   (1, 1, 'Ruang Akustik', 80, 'AC, Sound System Akustik, Microphones, Stage, tv, Set Meja Diskusi', 1),

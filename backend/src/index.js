@@ -237,6 +237,31 @@ app.get('/api/rooms', asyncRoute(async (_req, res) => {
   res.json(rooms);
 }));
 
+app.get('/api/campus-map', asyncRoute(async (_req, res) => {
+  const [zones] = await pool.query(
+    `SELECT id AS zone_id, nama_zona AS zone_name, keterangan,
+            koordinat AS polygon_wkt
+     FROM campus_zones
+     ORDER BY id`,
+  );
+  const [buildings] = await pool.query(
+    `SELECT b.id AS building_id, b.zone_id, b.nama_gedung AS building_name,
+            b.kode_gedung AS building_code, b.deskripsi, b.latitude, b.longitude,
+            z.nama_zona AS zone_name
+     FROM buildings b
+     JOIN campus_zones z ON z.id = b.zone_id
+     ORDER BY b.nama_gedung`,
+  );
+  const [rooms] = await pool.query(
+    `SELECT r.id AS room_id, r.building_id, r.nama_ruangan AS room_name,
+            r.kapasitas AS capacity, r.fasilitas AS facilities
+     FROM rooms r
+     WHERE r.status_tersedia = 1
+     ORDER BY r.building_id, r.nama_ruangan`,
+  );
+  res.json({ zones, buildings, rooms });
+}));
+
 app.get('/api/reservations', requireAuth, asyncRoute(async (req, res) => {
   const { from, to, status } = req.query;
   const conditions = [];
