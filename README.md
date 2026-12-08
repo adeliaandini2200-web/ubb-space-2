@@ -45,6 +45,7 @@ Kata sandi pada dump disimpan sebagai hash bcrypt. Ganti kata sandi dan `JWT_SEC
 - Lampiran surat peminjaman wajib dalam format PDF, DOC, atau DOCX (maksimal 10 MB), tersimpan di `backend/uploads` dan dapat dibuka dari antrean admin maupun riwayat.
 - Validasi admin kampus berupa persetujuan atau penolakan dengan alasan.
 - Kalender bulanan dan riwayat status peminjaman: Menunggu, Disetujui, Ditolak, dan Selesai.
+- Tombol chat WhatsApp admin yang langsung membuka percakapan dengan nomor admin yang dikonfigurasi.
 - Validasi kapasitas dan bentrok jadwal; pengajuan menunggu juga menahan slot waktu.
 - Surat persetujuan bernomor otomatis yang dapat dicetak atau disimpan menjadi PDF setelah disetujui.
 - Menu Template Surat untuk mengunduh surat HTML editable siap cetak sesuai format permohonan Fakultas Ekonomi dan Bisnis UBB.

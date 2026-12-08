@@ -3,11 +3,12 @@ import {
   ArrowDown, ArrowLeft, ArrowRight, Bell, Building2, CalendarDays, Check,
   CheckCircle2, ChevronLeft, ChevronRight, ClipboardList, Clock3,
   Download, FileCheck2, FileText, GraduationCap, LayoutDashboard, LogOut,
-  Mail, MapPin, Menu, Plus, Search, ShieldCheck, UserPlus, Users, X,
+  Mail, MapPin, Menu, MessageCircle, Plus, Search, ShieldCheck, UserPlus, Users, X,
 } from 'lucide-react';
 
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 const API_BASE_URL = API_URL.replace(/\/api\/?$/, '');
+const ADMIN_WHATSAPP_NUMBER = (import.meta.env.VITE_ADMIN_WHATSAPP_NUMBER || '6283170187219').replace(/\D/g, '');
 const letterFileUrl = (path) => `${API_BASE_URL}${path}`;
 const tabs = [
   { id: 'dashboard', label: 'Ringkasan', icon: LayoutDashboard },
@@ -381,6 +382,18 @@ function App() {
         </main>
       </div>
       {selectedLetter && <LetterModal reservation={selectedLetter} onClose={() => setSelectedLetter(null)} />}
+      {ADMIN_WHATSAPP_NUMBER && (
+        <a
+          href={`https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${encodeURIComponent('Halo Admin UBB Space, saya ingin bertanya mengenai peminjaman ruangan.')}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Chat Admin via WhatsApp"
+          title="Chat Admin via WhatsApp"
+          className="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-emerald-900/20 transition hover:-translate-y-0.5 hover:bg-[#20bd5a] md:bottom-7 md:right-7"
+        >
+          <MessageCircle size={27} fill="currentColor" />
+        </a>
+      )}
     </div>
   );
 }
@@ -591,21 +604,26 @@ function Field({ label, required, className = '', children }) {
 function HistoryPage({ month, changeMonth, reservations, isAdmin, onLetter, onNavigate }) {
   const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   const offset = (new Date(month.getFullYear(), month.getMonth(), 1).getDay() + 6) % 7;
+  const trailingOffset = (7 - ((offset + days) % 7)) % 7;
+  const isCurrentMonth = month.getMonth() === new Date().getMonth() && month.getFullYear() === new Date().getFullYear();
   const byDay = useMemo(() => {
     const grouped = {};
     reservations.forEach((reservation) => {
-      const day = Number(reservation.start_time.slice(8, 10));
-      if (!grouped[day]) grouped[day] = [];
-      grouped[day].push(reservation);
+      const date = new Date(reservation.start_time.replace(' ', 'T'));
+      if (date.getFullYear() === month.getFullYear() && date.getMonth() === month.getMonth()) {
+        const day = date.getDate();
+        if (!grouped[day]) grouped[day] = [];
+        grouped[day].push(reservation);
+      }
     });
     return grouped;
-  }, [reservations]);
+  }, [reservations, month]);
   const filtered = reservations;
   return <div className="space-y-6">
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><h1 className="text-[25px] font-bold tracking-tight text-navy-950">{isAdmin ? 'Kalender Peminjaman' : 'Kalender & Riwayat'}</h1><p className="mt-1.5 text-sm text-slate-500">{isAdmin ? 'Jadwal kegiatan dan status ruangan kampus.' : 'Pantau jadwal kegiatan dan status pengajuan ruangan Anda.'}</p></div>{!isAdmin && <button onClick={() => onNavigate('request')} className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-navy-900 px-4 py-3 text-xs font-bold text-white hover:bg-navy-800 sm:self-auto"><Plus size={15} />Ajukan Ruangan</button>}</div>
     <div className="grid gap-6 xl:grid-cols-[1.25fr_.75fr]">
       <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-soft md:p-6">
-        <div className="mb-5 flex items-center justify-between"><div><p className="text-[15px] font-bold text-slate-800">{month.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</p><p className="mt-1 text-[11px] text-slate-400">Kegiatan dan jadwal peminjaman ruangan</p></div><div className="flex gap-1"><button onClick={() => changeMonth(-1)} aria-label="Bulan sebelumnya" className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-50"><ChevronLeft size={16} /></button><button onClick={() => changeMonth(1)} aria-label="Bulan berikutnya" className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-50"><ChevronRight size={16} /></button></div></div>
+        <div className="mb-5 flex items-center justify-between"><div><p className="text-[15px] font-bold text-slate-800">{month.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</p><p className="mt-1 text-[11px] text-slate-400">{reservations.length ? 'Kegiatan dan jadwal peminjaman ruangan' : 'Belum ada jadwal pada bulan ini. Kalender tetap dapat digunakan.'}</p></div><div className="flex gap-1"><button onClick={() => changeMonth(-1)} aria-label="Bulan sebelumnya" className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-50"><ChevronLeft size={16} /></button>{!isCurrentMonth && <button onClick={() => changeMonth(-(month.getMonth() - new Date().getMonth()) - (12 * (month.getFullYear() - new Date().getFullYear())))} className="rounded-lg border border-slate-200 px-2.5 text-[10px] font-bold text-slate-500 hover:bg-slate-50">Hari ini</button>}<button onClick={() => changeMonth(1)} aria-label="Bulan berikutnya" className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-50"><ChevronRight size={16} /></button></div></div>
         <div className="grid grid-cols-7 border-b border-slate-100 pb-2 text-center text-[10px] font-semibold uppercase tracking-wide text-slate-400">{['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((day) => <div key={day}>{day}</div>)}</div>
         <div className="mt-1 grid grid-cols-7">
           {Array.from({ length: offset }, (_, i) => <div key={`empty-${i}`} className="min-h-[82px] border-b border-r border-slate-50 sm:min-h-[106px]" />)}
@@ -618,6 +636,7 @@ function HistoryPage({ month, changeMonth, reservations, isAdmin, onLetter, onNa
               <div className="mt-1 space-y-1">{dayReservations.slice(0, 2).map((reservation) => <button key={reservation.reservation_id} onClick={() => reservation.approval_letter_no && onLetter(reservation)} title={`${reservation.event_name} — ${reservation.room_name}`} className={`w-full truncate rounded px-1 py-1 text-left text-[8px] font-semibold sm:text-[9px] ${['Disetujui', 'Sedang_Digunakan', 'Selesai'].includes(reservation.approval_status) ? 'bg-emerald-100 text-emerald-800' : reservation.approval_status === 'Menunggu_Validasi' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}`}>{reservation.event_name}</button>)}{dayReservations.length > 2 && <p className="px-1 text-[8px] text-slate-400">+{dayReservations.length - 2} lainnya</p>}</div>
             </div>;
           })}
+          {Array.from({ length: trailingOffset }, (_, i) => <div key={`trailing-${i}`} className="min-h-[82px] border-b border-r border-slate-50 bg-slate-50/20 sm:min-h-[106px]" />)}
         </div>
         <div className="mt-4 flex flex-wrap gap-4 text-[10px] text-slate-500"><span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-emerald-400" />Disetujui / Digunakan / Selesai</span><span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-amber-400" />Menunggu Validasi</span><span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-rose-400" />Ditolak</span></div>
       </section>
